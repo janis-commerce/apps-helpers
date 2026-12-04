@@ -5,43 +5,15 @@ on:
     tags: ['*']
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 18.x
-          cache: 'npm'
-      - run: npm ci
-      - run: npm test
-
-  publish-npm:
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 18.x
-          cache: 'npm'
-          registry-url: https://registry.npmjs.org/
-      - run: npm ci
-      - run: npm run build
-      - run: npm run build-types
-      - run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{secrets.npm_token}}
-
-  send-slack-message:
-    needs: publish-npm
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 18.x
-          cache: 'npm'
-      - run: bash ./scripts/release-notes.sh
-        env:
-          RELEASE_SLACK_WEBHOOK_URL: ${{secrets.RELEASE_SLACK_WEBHOOK_URL}}
+  publish:
+    permissions:
+      contents: read
+      id-token: write
+    uses: janis-commerce/.github/.github/workflows/npm-publish.yml@master
+    with:
+      install-command: npm ci
+      cache: true
+      build-types: true
+    secrets:
+      npm_token: ${{ secrets.npm_token }}
+      SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
